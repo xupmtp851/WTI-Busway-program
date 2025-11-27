@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>極簡型電壓降計算機</title>
+    
+    <style>
+        /* ---------------------------------- */
+        /* 極簡未來感外觀 CSS */
+        /* ---------------------------------- */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: #12121e; 
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center; /* 讓計算機置中 */
+            align-items: flex-start;
+            min-height: 100vh; 
+            margin: 0;
+        }
+        .container { 
+            max-width: 550px; 
+            width: 95%; 
+            background: #1e1e2d; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 0 20px rgba(0, 123, 255, 0.5); 
+            border: 1px solid #33334d;
+        }
+        h2 { 
+            color: #00bcd4; 
+            border-bottom: 2px solid #007bff; 
+            padding-bottom: 8px; 
+            text-align: center;
+            font-weight: 600;
+            margin-top: 0;
+        }
+        label { 
+            display: block; 
+            margin-top: 15px; 
+            font-weight: bold; 
+            color: #a0a0ff; 
+            font-size: 1.05em;
+        }
+        input[type="number"], select { 
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 5px; 
+            background: #28283d; 
+            border: 1px solid #444466; 
+            color: #f0f0f0; 
+            border-radius: 5px; 
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: #00bcd4;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 188, 212, 0.7);
+        }
+        button { 
+            background: linear-gradient(45deg, #007bff, #00bcd4); 
+            color: white; 
+            padding: 12px 20px; 
+            margin-top: 25px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s; 
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.4);
+        }
+        button:hover { 
+            background: linear-gradient(45deg, #0056b3, #00a4b8); 
+            transform: translateY(-2px);
+        }
+        #result { 
+            margin-top: 30px; 
+            padding: 20px; 
+            border-radius: 10px; 
+            background-color: #28283d; 
+            border: 1px solid #444466;
+        }
+        .result-line { 
+            margin: 10px 0; 
+            font-size: 1.1em; 
+        }
+        .pass-status { color: #4CAF50; font-size: 1.5em; font-weight: bold; text-shadow: 0 0 5px #4CAF50; }
+        .fail-status { color: #FF6347; font-size: 1.5em; font-weight: bold; text-shadow: 0 0 5px #FF6347; }
+        .hidden-details { 
+            margin-top: 10px; 
+            padding: 10px; 
+            border: 1px dashed #444; 
+            background-color: #1a1a25; 
+            border-radius: 5px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .hidden-details div { 
+            display: none; 
+            margin-top: 5px; 
+            font-size: 0.9em; 
+            color: #ccc; 
+        }
+        .hidden-details.active div { 
+            display: block; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>⚡ 匯流排壓降計算</h2>
+    <p style="text-align: center; font-size: 0.9em; color: #888; margin-bottom: 20px;">
+        計算基準電壓為所選系統電壓。
+    </p>
+    
+    <label for="buswayModel">1. 選擇匯流排型號：</label>
+    <select id="buswayModel" onchange="updateModelInfo()">
+        <option value="">-- 請選擇型號 --</option>
+        <optgroup label="Cu 銅導體 (WLC 系列)">
+            <option value="WLC400">WLC400 (400A)</option>
+            <option value="WLC630">WLC630 (630A)</option>
+            <option value="WLC800">WLC800 (800A)</option>
+            <option value="WLC1000">WLC1000 (1000A)</option>
+            <option value="WLC1250">WLC1250 (1250A)</option>
+            <option value="WLC1500">WLC1500 (1500A)</option>
+            <option value="WLC1600">WLC1600 (1600A)</option>
+            <option value="WLC1750">WLC1750 (1750A)</option>
+            <option value="WLC2000">WLC2000 (2000A)</option>
+            <option value="WLC2250">WLC2250 (2250A)</option>
+            <option value="WLC2500">WLC2500 (2500A)</option>
+            <option value="WLC2750">WLC2750 (2750A)</option>
+            <option value="WLC3000">WLC3000 (3000A)</option>
+            <option value="WLC3200">WLC3200 (3200A)</option>
+            <option value="WLC3500">WLC3500 (3500A)</option>
+            <option value="WLC4000">WLC4000 (4000A)</option>
+            <option value="WLC4500">WLC4500 (4500A)</option>
+            <option value="WLC5000">WLC5000 (5000A)</option>
+            <option value="WLC5500">WLC5500 (5500A)</option>
+            <option value="WLC6000">WLC6000 (6000A)</option>
+            <option value="WLC6750">WLC6750 (6750A)</option>
+            <option value="WLC7500">WLC7500 (7500A)</option>
+        </optgroup>
+        <optgroup label="Al 鋁導體 (WLA 系列)">
+            <option value="WLA400">WLA400 (400A)</option>
+            <option value="WLA630">WLA630 (630A)</option>
+            <option value="WLA800">WLA800 (800A)</option>
+            <option value="WLA1000">WLA1000 (1000A)</option>
+            <option value="WLA1350">WLA1350 (1350A)</option>
+            <option value="WLA1600">WLA1600 (1600A)</option>
+            <option value="WLA2000">WLA2000 (2000A)</option>
+            <option value="WLA2500">WLA2500 (2500A)</option>
+        </optgroup>
+    </select>
+    
+    <label for="systemType">2. 選擇電壓系統：</label>
+    <select id="systemType">
+        <option value="single_110">單相 110V</option>
+        <option value="single_220">單相 220V</option>
+        <option value="three_220">三相 220V</option>
+        <option value="three_380">三相 380V</option>
+    </select>
+
+    <label for="length">3. 線路長度 (米)：</label>
+    <input type="number" id="length" placeholder="輸入長度 (米)">
+
+    <label for="current">4. 負載電流 (安培)：</label>
+    <input type="number" id="current" placeholder="輸入實際負載電流 (安培)">
+    
+    <label for="pf">5. 功率因數 (Cos)：</label>
+    <input type="number" id="pf" value="0.95" step="0.01" min="0.5" max="1" placeholder="輸入功率因數 (建議 0.95)">
+    
+    <div id="techDetails" class="hidden-details" onclick="this.classList.toggle('active')">
+        點擊查看當前技術參數 (R & X)
+        <div id="model_info">
+            </div>
+    </div>
+
+    <button onclick="calculateVoltageDrop()">執行計算</button>
+
+    <div id="result">
+        <p style="text-align: center;">請選擇型號並輸入參數後開始計算。</p>
+    </div>
+</div>
+
+<script>
+    // 匯流排規格資料庫 (R/X in micro-Ohm/meter (μΩ/m))
+    // 這些數據是計算時的依據
+    const BUSWAY_DATA = {
+        // --- 銅導體 (Cu) WLC 系列 --- (取自型錄 P8/P9)
+        "WLC400": { I_rated: 400, R_unit: 287.4, X_unit: 74.5 },
+        "WLC630": { I_rated: 630, R_unit: 143.7, X_unit: 59.1 },
+        "WLC800": { I_rated: 800, R_unit: 107.8, X_unit: 62.4 },
+        "WLC1000": { I_rated: 1000, R_unit: 71.8, X_unit: 49.6 },
+        "WLC1250": { I_rated: 1250, R_unit: 53.9, X_unit: 40.6 },
+        "WLC1500": { I_rated: 1500, R_unit: 50.5, X_unit: 31.9 },
+        "WLC1600": { I_rated: 1600, R_unit: 46.6, X_unit: 29.8 },
+        "WLC1750": { I_rated: 1750, R_unit: 28.7, X_unit: 30.7 },
+        "WLC2000": { I_rated: 2000, R_unit: 26.9, X_unit: 23.5 },
+        "WLC2250": { I_rated: 2250, R_unit: 21.6, X_unit: 24.3 },
+        "WLC2500": { I_rated: 2500, R_unit: 19.2, X_unit: 22.0 },
+        "WLC2750": { I_rated: 2750, R_unit: 17.2, X_unit: 20.1 },
+        "WLC3000": { I_rated: 3000, R_unit: 19.6, X_unit: 15.9 },
+        "WLC3200": { I_rated: 3200, R_unit: 18.0, X_unit: 14.9 },
+        "WLC3500": { I_rated: 3500, R_unit: 14.4, X_unit: 15.3 },
+        "WLC4000": { I_rated: 4000, R_unit: 13.5, X_unit: 11.7 },
+        "WLC4500": { I_rated: 4500, R_unit: 10.8, X_unit: 12.1 },
+        "WLC5000": { I_rated: 5000, R_unit: 9.6, X_unit: 11.0 },
+        "WLC5500": { I_rated: 5500, R_unit: 8.6, X_unit: 10.0 },
+        "WLC6000": { I_rated: 6000, R_unit: 9.0, X_unit: 7.8 },
+        "WLC6750": { I_rated: 6750, R_unit: 7.2, X_unit: 8.1 },
+        "WLC7500": { I_rated: 7500, R_unit: 6.4, X_unit: 7.3 },
+        // --- 鋁導體 (Al) WLA 系列 --- (取自型錄 P10-P12)
+        "WLA400": { I_rated: 400, R_unit: 282.0, X_unit: 79.9 },
+        "WLA630": { I_rated: 630, R_unit: 141.0, X_unit: 63.6 },
+        "WLA800": { I_rated: 800, R_unit: 94.0, X_unit: 50.9 },
+        "WLA1000": { I_rated: 1000, R_unit: 70.5, X_unit: 41.9 },
+        "WLA1350": { I_rated: 1350, R_unit: 47.0, X_unit: 30.9 },
+        "WLA1600": { I_rated: 1600, R_unit: 35.3, X_unit: 24.4 },
+        "WLA2000": { I_rated: 2000, R_unit: 28.2, X_unit: 20.2 },
+        "WLA2500": { I_rated: 2500, R_unit: 20.5, X_unit: 15.3 }
+    };
+
+    // 系統電壓配置 (已精簡至單相 110/220V, 三相 220/380V)
+    const SYSTEM_VOLTAGES = {
+        "single_110": { V_base: 110, multiplier: 2.0, type: "單相" },
+        "single_220": { V_base: 220, multiplier: 2.0, type: "單相" },
+        "three_220": { V_base: 220, multiplier: Math.sqrt(3), type: "三相" },
+        "three_380": { V_base: 380, multiplier: Math.sqrt(3), type: "三相" }
+    };
+    
+    const PASS_THRESHOLD = 3.0; // 3% 壓降限制
+
+    /**
+     * 根據選擇的型號更新隱藏的 R, X, 和額定電流資訊。
+     */
+    function updateModelInfo() {
+        const model = document.getElementById('buswayModel').value;
+        const infoDiv = document.getElementById('model_info');
+        
+        if (model && BUSWAY_DATA[model]) {
+            const data = BUSWAY_DATA[model];
+            // 這裡特意移除專業數學符號，符合您的要求
+            infoDiv.innerHTML = `
+                <p>額定電流: ${data.I_rated} A</p>
+                <p>單位電阻 (R): ${data.R_unit.toFixed(2)} 微歐姆/米</p>
+                <p>單位電抗 (X): ${data.X_unit.toFixed(2)} 微歐姆/米</p>
+            `;
+        } else {
+            infoDiv.innerHTML = "<p>請選擇型號以顯示參數細節。</p>";
+        }
+    }
+    
+    /**
+     * 執行電壓降計算
+     */
+    function calculateVoltageDrop() {
+        // 獲取輸入值
+        const model = document.getElementById('buswayModel').value;
+        const systemType = document.getElementById('systemType').value;
+        const length_m = parseFloat(document.getElementById('length').value);
+        const current_A = parseFloat(document.getElementById('current').value);
+        const pf = parseFloat(document.getElementById('pf').value) || 0.95;
+        const resultDiv = document.getElementById('result');
+
+        // 輸入檢查
+        if (!model || !BUSWAY_DATA[model]) {
+            resultDiv.innerHTML = '<p class="fail-status" style="text-align: center; color: #FF6347;">🚫 錯誤：請先選擇匯流排型號。</p>';
+            return;
+        }
+        if (isNaN(length_m) || isNaN(current_A) || length_m <= 0 || current_A <= 0) {
+            resultDiv.innerHTML = '<p class="fail-status" style="text-align: center; color: #FF6347;">🚫 錯誤：請輸入有效的長度和電流值。</p>';
+            return;
+        }
+
+        const system = SYSTEM_VOLTAGES[systemType];
+        const { R_unit, X_unit } = BUSWAY_DATA[model];
+        
+        // 1. μΩ/m 轉換成 Ω/m (乘以 10^-6)
+        const R_ohm = R_unit * 1e-6;
+        const X_ohm = X_unit * 1e-6;
+
+        // 2. 計算 Sinθ
+        const Sin_theta = Math.sqrt(1 - pf * pf);
+
+        // 3. 核心公式因子 (R*Cosθ + X*Sinθ)
+        const core_factor = (R_ohm * pf) + (X_ohm * Sin_theta);
+        
+        // 4. 總電壓降計算: ΔV = k * I_load * L * (R*Cosθ + X*Sinθ)
+        const delta_V = system.multiplier * current_A * length_m * core_factor;
+
+        // 5. 計算百分比電壓降
+        const delta_V_percent = (delta_V / system.V_base) * 100;
+        
+        // 6. 判斷結果
+        const isFail = delta_V_percent > PASS_THRESHOLD;
+        const statusClass = isFail ? 'fail-status' : 'pass-status';
+        const statusText = isFail ? 'FAIL' : 'PASS';
+        const statusIcon = isFail ? '🔴' : '🟢';
+
+        // 7. 顯示結果 (移除專業符號)
+        resultDiv.innerHTML = `
+            <h3 style="text-align: center; margin-bottom: 5px;">${statusIcon} 運行狀態： <span class="${statusClass}">${statusText}</span></h3>
+            <p style="text-align: center; color: ${isFail ? '#FF6347' : '#4CAF50'}; font-size: 0.95em;">
+                ${isFail ? `🔴 警告：壓降 (${delta_V_percent.toFixed(2)}%) 超過標準 ${PASS_THRESHOLD.toFixed(1)}%` : `🟢 通過：壓降 (${delta_V_percent.toFixed(2)}%) 低於標準 ${PASS_THRESHOLD.toFixed(1)}%`}
+            </p>
+            <div class="result-line">
+                <strong>計算型號:</strong> ${model} (${BUSWAY_DATA[model].I_rated} A)
+            </div>
+            <div class="result-line">
+                <strong>系統規格:</strong> ${system.type} ${system.V_base}V
+            </div>
+            <div class="result-line">
+                <strong>電壓降 (V):</strong> 
+                <span style="color: #00bcd4; font-size: 1.2em;">${delta_V.toFixed(2)} V</span>
+            </div>
+            <div class="result-line">
+                <strong>壓降百分比 (%):</strong> 
+                <span style="color: ${isFail ? '#FF6347' : '#4CAF50'}; font-size: 1.4em;">${delta_V_percent.toFixed(2)} %</span>
+            </div>
+            <p style="margin-top: 15px; font-size: 0.9em; color: #5a5a90;">
+                (壓降以所選電壓系統為計算基準)
+            </p>
+        `;
+    }
+    
+    // 初始化
+    document.addEventListener('DOMContentLoaded', updateModelInfo);
+</script>
+
+</body>
+</html>
